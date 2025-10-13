@@ -38,7 +38,7 @@ classdef Transducers
     
     methods
         
-        % constructor
+        %%% Constructor
         function obj = Transducers(serial,type,channel,platten,loc_id,orient)
             %
             % put checks on all vectors length !!!
@@ -80,7 +80,7 @@ classdef Transducers
                 obj.orientation = orient(re_order);
                 obj.local_id = loc_id(re_order);
                 
-                obj.wave_mode =(obj.orientation~=0);
+                obj.wave_mode = (obj.orientation~=0); % What if the orientation of the shear is 0 degrees ?
                 % to be checked with  the serial numbers ?
                 % a priori it seems to be ok - prototype P is 1608142 and
                 % proto shear is 1608143 after all shear transducers are above 1609XXXX
@@ -89,24 +89,25 @@ classdef Transducers
             
         end
         
-        % methods for dependant properties
-        % number of transducers
+        %%% Methods for dependent properties
+
+        % Number of transducers
         function val = get.n_transducers(obj)
             val = length(obj.serial);
         end
         
-        % number of sources
+        % Get number of sources
         function val = get.n_sources(obj)
             val = length(find(obj.type=='S'));
         end
         
-        % number of receivers
+        % Get number of receivers
         function val = get.n_receivers(obj)
             val = length(find(obj.type=='R'));
         end
-        
-        
-        % METHODS
+                
+        %%% Instance methods
+
         % calculate global coordinates (in block reference) of each transducer
         function xyzTransd = calc_global_coord(obj,platten_list)
             % platten_list: list of platten objects - max length 6
@@ -154,11 +155,11 @@ classdef Transducers
             
         end
         
-        % method returning the  transducers channel of transducers
+        % method returning the transducers channel of transducers
         % located in a given platten either source or receiver
         % this function is sort of depreciated now with the SourceReceiver
         % Pairs object
-        function channels_on_platten = Transducers_on_platten(obj,platten_char,s_r_char)
+        function channels_on_platten = Transducers_on_platten(obj, platten_char, s_r_char)
             
             % check that platten_char is either  on obj
             pl_obj=unique(obj.platten);
@@ -331,9 +332,6 @@ classdef Transducers
             
         end
         
-        
-        
-        
         % distances for all source-receiver pairs
                 % this function should be a method of source -receiver pair
                 % object -> unneeded here
@@ -355,7 +353,6 @@ classdef Transducers
             dirtmp = cat(3,dx,dy,dz); % array with 3D differences
             directions = dirtmp./vecnorm(A,2,3); % normalized
         end
-        
         
         % Construct  S-R pairs object without the intra-platten pairs
         function objpair = AllexceptintraPairs(TransducerObj,platten_list)
@@ -498,7 +495,6 @@ classdef Transducers
             
         end
         
-        
         % constructor of  S-R pairs for opposite platten pairs
         function objpair = AllPairsOppositePlattens(TransducerObj,platten_list)
             % - do not choose the S-R which are on the same platten  only the S-R pairs
@@ -615,7 +611,6 @@ classdef Transducers
             objpair = SourceReceiverPairs(TransducerObj,platten_list,myMap,wave_type);   
         end
         
-
         % constructor of  S-R pairs for the same platten pairs in order to
         % look at the reflection data for transducers on the top and the
         % bottom plattens
@@ -675,8 +670,6 @@ classdef Transducers
             objpair = SourceReceiverPairs(TransducerObj,platten_list,myMap,wave_type);
             
         end
-        
-        
         
         % constructor of diffraction S-R pairs for one side (N-E-S-W)
         % Dong Liu-19/09/2019
@@ -781,8 +774,6 @@ classdef Transducers
             objpair = SourceReceiverPairs(TransducerObj,platten_list,myMap,wave_type);
             
         end   
-        
-        
         
         % constructor of  S-R pairs for opposite platten pairs
         % Dong Liu 10/11/2019 improvement when calculating the Vp,Vs

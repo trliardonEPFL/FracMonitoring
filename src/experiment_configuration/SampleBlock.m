@@ -14,7 +14,8 @@ classdef SampleBlock
     end
     
     methods
-        % constructor
+        
+        % Constructor
         function obj = SampleBlock(sizes)
             % size - vector of length
             obj.sizes = sizes;
@@ -23,7 +24,8 @@ classdef SampleBlock
             obj.L_T=sizes(3);
         end
         
-        % METHODS
+        %%% Instance methods
+
         % plot block geometry in 3D
         % todo : add label N, S , E , W , T, B  for each sides
         function fig_handle = blockplot3D(obj,varargin)

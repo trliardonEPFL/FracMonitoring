@@ -9,12 +9,12 @@ classdef Platten
         type char       % cross or grid
         id(1,1) char    % id of the platten
         xy_holes(:,2) double     % positions of the transducer holes in local coordinates
-        face(1,1) char
+        face(1,1) char % WHAT IS IT
         
         ep_x double % vector coordinates defining local e_x in the global block system of coordinates
         ep_y double % vector coordinates defining local e_y in the global block system of coordinates
         ep_z double % outward normal in the global block system of coordinates (pointing out of the block)
-        offset
+        offset % WHAT IS IT
     end
     
     properties (Dependent)
@@ -23,63 +23,20 @@ classdef Platten
     end
     
     methods
-        % constructor
-        function obj = Platten(ID,face,block_data) % ,varargin
-            
+
+        %%% Constructor
+        function obj = Platten(ID,face,block_data,holes_pos) % ,varargin
+
             obj.id = ID; % platten id
             if ismember(face,{'N','S','E','W','T','B'})
                 obj.face = face;
             else
                 disp('Wrong sample face for platten')
             end
-            
-            switch ID
-                case {'A','B'}
-                    % it's a cross
-                    obj.type='cross';
-                    
-                    % positions of holes on platen A and B in m
-                    dcross = 18*1E-3;    % top platen cross spacing
-                    ddiag1 = 34*1E-3;    % top platen first diag spacing
-                    ddiag2 = 28*1E-3;    % top platen additional diag spacing
-                    % compute positions in patten frame of reference,
-                    % origin is center of platten
-                    x_tmp = [zeros(1,10), [5 4 3 2 1]*dcross,...
-                        -[1 2 3 4 5]*dcross, [-(ddiag1+2*ddiag2)...
-                        -(ddiag1+ddiag2) -ddiag1 ddiag1 ddiag1+ddiag2,...
-                        ddiag1+2*ddiag2 -(ddiag1+2*ddiag2) -(ddiag1+ddiag2)...
-                        -ddiag1 ddiag1, ddiag1+ddiag2 ddiag1+2*ddiag2]/sqrt(2)]';
-                    y_tmp = [[5 4 3 2 1]*dcross, -[1 2 3 4 5]*dcross,...
-                        zeros(1,10), [(ddiag1+2*ddiag2) (ddiag1+ddiag2)...
-                        ddiag1 ddiag1 ddiag1+ddiag2, ddiag1+2*ddiag2...
-                        -(ddiag1+2*ddiag2) -(ddiag1+ddiag2) -ddiag1 -ddiag1,...
-                        -(ddiag1+ddiag2) -(ddiag1+2*ddiag2)]/sqrt(2)]';
-                    % write to property
-                    obj.xy_holes = [x_tmp, y_tmp];
-                    
-                case {'C','D','E','F'}
-                    % it's a grid
-                    obj.type='grid';
-                    
-                    % positions of holes on platen C, D, E and F in m
-                    dhoriz = 50*1E-3;    % side platen horiz spacing
-                    dvert1 = 20*1E-3;    % side platen first vert spacing
-                    dvert2 = 30*1E-3;    % side platen farther vert spacing
-                    % compute positions
-                    x_tmp = repmat([-dhoriz 0 dhoriz],1,4)';
-                    y_tmp = [ones(1,3)*(dvert1+dvert2), ones(1,3)*dvert1,...
-                        ones(1,3)*-dvert1, ones(1,3)*-(dvert1+dvert2)]';
-                    % write to property
-                    obj.xy_holes = [x_tmp, y_tmp];
-            end
-            
-            %             % add varargin
-            %             nVarargs = length(varargin);
-            %             if (nVarargs==2)
-            %                 obj.offset_x = varargin{1};
-            %                 obj.offset_y = varargin{2};
-            %             end
-            
+
+            % Local positions of the holes
+            obj.xy_holes = holes_pos;
+
             switch (obj.face)
                 case 'N'
                     obj.ep_z = [0,1,0];
@@ -126,21 +83,22 @@ classdef Platten
             end
             
         end
-        % end constructor
         
-        
-        % METHODS
-        % method for dependant property "n_holes" number of holes
+        % Dependent properties
+
+        % Get number of holes
         function value = get.n_holes(obj)
             value = length(obj.xy_holes);
         end
         
-        % method for dependant property "R" rotation matrix
+        % Get the rotation matrix
         function value = get.R(obj)
             % create rotation
             value = [obj.ep_x',obj.ep_y',obj.ep_z'];
         end
-        
+
+        %%% Instance methods
+
         % plot platten geometry in 2D
         function fig_handle = plattenplot2D(obj,varargin)
             % open figure from passed handle if it exists
@@ -207,8 +165,6 @@ classdef Platten
             text(letterIDpos(1),letterIDpos(2),letterIDpos(3),obj.id)
         end
         
-        
-        % Dong Liu -- 16/09/2019
         % plot platten geometry in 2D for one face of the block 
         function fig_handle = plattenplot2Dside(obj,sidemarker,varargin)
             % compute 3D locations
