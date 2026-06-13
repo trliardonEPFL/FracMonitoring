@@ -1,4 +1,4 @@
-function [header, signals] = getAcousticsData(datapath, maxNumSequences, plattenDirectory)
+function [header, signals] = getAcousticsData(datapath, maxNumSequences, varargin)
 % getAcousticsData - Load acoustic sequences and metadata from JSON/BIN files
 %
 % GEL - EPFL - 2025 | Tristan Liardon
@@ -11,48 +11,72 @@ function [header, signals] = getAcousticsData(datapath, maxNumSequences, platten
 % INPUTS:
 %   datapath         - Path to folder containing paired .json and .bin files
 %   maxNumSequences  - Maximum number of sequences to load
-%   plattenDirectory - Location of the holes positions in the plattens
+%   varargin         - Optional name-value inputs:
+%                      "localPositionsFile" and "plattenLocationsFile"
 %
 % OUTPUTS:
 %   acousticParam - Struct array containing metadata and sequence indices
 %   signals  - 4D array [sequence, time, source, receiver]
 %
 % Notes:
-%   - Files are read in the order returned by `dir`.
+%   - JSON files are sorted by name and paired with BIN files by stem.
 %   - Once the cumulative number of loaded sequences reaches `maxNumSequences`,
 %     remaining files are skipped.
 
-%% Parameters
-slash = filesep;
+%% Parse optional inputs
+
+localPositionsFile = "";
+plattenLocationsFile = "";
+
+if ~isempty(varargin)
+    if mod(numel(varargin), 2) == 1
+        % Legacy third positional input kept for backward compatibility.
+        varargin = varargin(2:end);
+    end
+
+    if ~isempty(varargin)
+        p = inputParser;
+        addParameter(p, "localPositionsFile", "", @(x) ischar(x) || isstring(x));
+        addParameter(p, "plattenLocationsFile", "", @(x) ischar(x) || isstring(x));
+        parse(p, varargin{:});
+
+        localPositionsFile = string(p.Results.localPositionsFile);
+        plattenLocationsFile = string(p.Results.plattenLocationsFile);
+    end
+end
 
 %% List and display .json metadata files
 jsonFiles = dir(fullfile(datapath, '*.json'));
-jsonFileNames = {jsonFiles.name};
+jsonFileNames = string({jsonFiles.name}');
+jsonFileNames = sort(jsonFileNames);
 disp('JSON files found:');
-fprintf('%s\n', jsonFileNames{:});
-
-%% List and display .bin signal files
-binFiles = dir(fullfile(datapath, '*.bin'));
-binFileNames = {binFiles.name};
-disp('BIN files found:');
-fprintf('%s\n', binFileNames{:});
+fprintf('%s\n', jsonFileNames);
 
 %% Initialization
 signals = [];                   % Final signal container
 numSequencesFromFile = [];      % Number of sequences per file
-tempMetadata = [];              % Temporary metadata storage
 is_full = false;                % Flag to break all loops if limit is hit
 remainingSequences = maxNumSequences;
+tempheader = struct([]);
 
 %% Process each file pair
 for ifile = 1:length(jsonFileNames)
 
     % Paths to current JSON and BIN files
-    fjson = strcat(datapath, slash, jsonFileNames{ifile});
-    fbin  = strcat(datapath, slash, binFileNames{ifile});
+    fjson = fullfile(datapath, jsonFileNames(ifile));
+    [~, fileStem] = fileparts(fjson);
+    fbin = fullfile(datapath, fileStem + ".bin");
+
+    if ~isfile(fbin)
+        warning("Skipping %s because the matching BIN file was not found.", jsonFileNames(ifile));
+        continue
+    end
 
     % Load JSON header and extract active acoustic settings
-    [jsonhdr, myTransducers, myPlattens, myBlock] = load_header(fjson,plattenDirectory);
+    [jsonhdr, myTransducers, myPlattens, myBlock] = load_header( ...
+        fjson, ...
+        "localPositionsFile", localPositionsFile, ...
+        "plattenLocationsFile", plattenLocationsFile);
     tempheader(ifile).ActiveAcoustic = jsonhdr.ActiveAcousticInfos;
     tempheader(ifile).jsonheader = jsonhdr;
     tempheader(ifile).myTransducers = myTransducers;
@@ -78,9 +102,10 @@ for ifile = 1:length(jsonFileNames)
 
             if remainingSequences < 1
                 % Stop loading if limit is reached
-                warningText = "Max total number of sequences were loaded. Following bin files were incompletely loaded or skipped: " + binFileNames{ifile};
-                for ibin = ifile+1:length(binFileNames)
-                    warningText = warningText + " / " + binFileNames{ibin};
+                warningText = "Max total number of sequences were loaded. Following bin files were incompletely loaded or skipped: " + string(fileStem) + ".bin";
+                for ibin = ifile+1:length(jsonFileNames)
+                    [~, nextStem] = fileparts(jsonFileNames(ibin));
+                    warningText = warningText + " / " + string(nextStem) + ".bin";
                 end
                 warning(warningText)
                 is_full = true;
@@ -102,7 +127,7 @@ end
 disp("Sequences loaded: " + num2str(size(signals,1)));
 
 % Determine whether metadata are identical across all JSON files
-if all(arrayfun(@(i) isequal(tempheader(1), tempheader(1)), 2:numel(tempheader)))
+if all(arrayfun(@(i) isequal(tempheader(1), tempheader(i)), 2:numel(tempheader)))
     disp("Metadata are the same from all JSON");
     header = tempheader(1);
     header.sequences = [1, size(signals,1)];
@@ -129,7 +154,9 @@ end
         success = false;
         try
             outputText = evalc('dataout = load_data(filename, sequence, sources, receivers);');
-            if ~contains(outputText, 'trying to read non-existant sequences')
+            if ~contains(outputText, 'trying to read non-existent sequences') && ...
+               ~contains(outputText, 'trying to read non-existant sequences') && ...
+               ~isempty(dataout)
                 success = true;
             end
         catch

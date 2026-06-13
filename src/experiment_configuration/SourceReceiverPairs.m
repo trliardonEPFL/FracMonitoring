@@ -41,16 +41,21 @@ classdef SourceReceiverPairs
                 return
             end
             
-            % check on sources in the map
-            C = intersect(TransducerObj.channel(1:TransducerObj.n_sources)+1,unique(my_map(:,1)));
-            if ( length(C)<length(unique(my_map(:,1))) )
+            % Check that the map references valid entries in the registered
+            % transducer arrays.
+            %
+            % We validate against the object indices rather than the stored
+            % hardware channels because some experiments keep 32x32 in the
+            % JSON header while only a subset of transducers is actually
+            % wired and registered.
+            uniqueSources = unique(my_map(:,1));
+            if any(uniqueSources < 1) || any(uniqueSources > TransducerObj.n_sources)
                 disp('error - some source in the map are not registered in the transducers array' );
                 return
             end
-            % check on receivers in the map
-            
-            C = intersect(TransducerObj.channel(1:TransducerObj.n_sources)+1,unique(my_map(:,2)));
-            if ( length(C)<length(unique(my_map(:,2))) )
+
+            uniqueReceivers = unique(my_map(:,2));
+            if any(uniqueReceivers < 1) || any(uniqueReceivers > TransducerObj.n_receivers)
                 disp('error - some receivers in the map are not registered in the transducers array' );
                 return
             end

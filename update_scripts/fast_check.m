@@ -1,7 +1,4 @@
 %
-
-
-
 % Adapt the path depending on the location of this file
 
 %% Initialization
@@ -10,28 +7,28 @@ close all
 clearvars
 clc
 
-% Get the directory separator of the system
-slash = filesep;
-
 % Add all subfolders to the path
 filePath = matlab.desktop.editor.getActiveFilename;
 scriptFolder = fileparts(filePath);
-addpath(genpath(scriptFolder))
+repoRoot = findParentWithFolders(scriptFolder, ["src"]);
+addpath(genpath(fullfile(repoRoot, "src")), '-begin')
 
-clear filePath
+clear filePath repoRoot
 
 %% Directories and data
 
 % Data used for the testing, outside of the git (several gb)
-experimentDirectory = fullfile(scriptFolder, ".." + slash + ".." + slash + "Test_experiment");
+experimentDirectory = findParentWithFolders(scriptFolder, ["Data","Figures","Setup","Scripts"]);
 dataDirectory = fullfile(experimentDirectory, "Data");
 rawDataDirectory = fullfile(dataDirectory, "Raw");
 processedDataDirectory = fullfile(dataDirectory, "Processed");
-plattenDirectory = fullfile(experimentDirectory, "Setup", "Plattens");
+setupDirectory = fullfile(experimentDirectory, "Setup");
 
-% Add the whole FracMonitoring package
-fracMonitoringDirectory = fullfile(scriptFolder, "..");
-addpath(genpath(fracMonitoringDirectory))
+localPositionsPath = fullfile(setupDirectory, "plattens_local_map.xlsx");
+plattenLocationsPath = fullfile(setupDirectory, "platten_locations.xlsx");
+
+assert(isfile(localPositionsPath), "Local positions file not found: %s", localPositionsPath);
+assert(isfile(plattenLocationsPath), "Platten locations file not found: %s", plattenLocationsPath);
 
 %% Filter options
 
@@ -52,7 +49,11 @@ endnoise = 800;
 % Has to be specified as it uses getAcousticsData that uses this
 % information
 numseq = 1;
-[metadata, data] = getAcousticsData(rawDataDirectory, numseq, plattenDirectory);
+[metadata, data] = getAcousticsData( ...
+    rawDataDirectory, ...
+    numseq, ...
+    "localPositionsFile", localPositionsPath, ...
+    "plattenLocationsFile", plattenLocationsPath);
 
 %% Filter
 
@@ -70,15 +71,42 @@ guiAcousticViewer(data, dataFiltGrid, lowFreq, highFreq, numFreq)
 
 % Unfiltered
     % Without endnoise    
-    [normAll, h_SNR]  = signal_strength(squeeze(data(:,:,:,:)),1);
+    signal_strength(squeeze(data(:,:,:,:)),1);
 
     % With endoise
-    [normAll, h_SNR]  = signal_strength(squeeze(data(:,:,:,:)),endnoise);
+    signal_strength(squeeze(data(:,:,:,:)),endnoise);
 
     % Without endnoise    
-    [normAll, h_SNR]  = signal_strength(squeeze(dataFiltGrid{2,2}),1);
+    signal_strength(squeeze(dataFiltGrid{2,2}),1);
     % With endoise
-    [normAll, h_SNR]  = signal_strength(squeeze(dataFiltGrid{2,2}),endnoise);
+    signal_strength(squeeze(dataFiltGrid{2,2}),endnoise);
+
+function parentDir = findParentWithFolders(startDir, requiredFolderNames)
+    requiredFolderNames = string(requiredFolderNames(:));
+    currentDir = string(startDir);
+
+    while true
+        hasAll = true;
+        for iFolder = 1:numel(requiredFolderNames)
+            if ~isfolder(fullfile(currentDir, requiredFolderNames(iFolder)))
+                hasAll = false;
+                break
+            end
+        end
+
+        if hasAll
+            parentDir = char(currentDir);
+            return
+        end
+
+        nextDir = string(fileparts(currentDir));
+        if nextDir == currentDir
+            error("Could not find a parent directory containing: %s", strjoin(requiredFolderNames, ", "));
+        end
+
+        currentDir = nextDir;
+    end
+end
 
 
 

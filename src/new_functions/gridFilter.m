@@ -45,7 +45,7 @@ for i = 1:numFreq
             validCombinations(i,j) = true;
 
         else
-            filtered(iseq,:,isrc,ircv) = 0.*data(iseq,:,isrc,ircv);
+            dataFiltGrid{i,j} = [];
         end
     end
 end
