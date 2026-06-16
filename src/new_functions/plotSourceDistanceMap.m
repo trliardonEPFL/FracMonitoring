@@ -93,9 +93,7 @@ end
 
 [sourceRow, sourceDataIndex, sourceLabel] = resolveSource(sourceIdentifier, sourceIndices, sourceLabels);
 
-srMap = [repmat(sourceDataIndex, numel(receiverIndices), 1), receiverIndices(:)];
-srPairs = SourceReceiverPairs(meta.myTransducers, meta.myPlattens, srMap);
-receiverDistances = srPairs.distances;
+receiverDistances = computeReceiverDistances(meta.myTransducers, meta.myPlattens, sourceRow, receiverIndices);
 [receiverDistances, sortOrder] = sort(receiverDistances, 'ascend');
 receiverIndices = receiverIndices(sortOrder);
 receiverLabels = receiverLabels(sortOrder);
@@ -252,6 +250,31 @@ end
 
 sourceDataIndex = sourceIndices(sourceRow);
 sourceLabel = sourceLabels(sourceRow);
+end
+
+function receiverDistances = computeReceiverDistances(transducers, plattens, sourceRow, receiverDataIndices)
+xyzTransd = calc_global_coord(transducers, plattens);
+
+sourceObjectIndex = sourceRow;
+receiverObjectIndices = transducers.n_sources + receiverDataIndices(:);
+
+if sourceObjectIndex < 1 || sourceObjectIndex > size(xyzTransd, 1)
+    error('plotSourceDistanceMap:SourceGeometryIndexOutOfRange', ...
+        'Computed source geometry index %d is out of range.', sourceObjectIndex)
+end
+
+if any(receiverObjectIndices < 1) || any(receiverObjectIndices > size(xyzTransd, 1))
+    error('plotSourceDistanceMap:ReceiverGeometryIndexOutOfRange', ...
+        ['Computed receiver geometry indices are out of range.\n' ...
+         'Receiver data indices: %s\n' ...
+         'Computed receiver geometry indices: %s'], ...
+        mat2str(receiverDataIndices(:)'), mat2str(receiverObjectIndices(:)'))
+end
+
+sourceXYZ = xyzTransd(sourceObjectIndex, :);
+receiverXYZ = xyzTransd(receiverObjectIndices, :);
+deltaXYZ = receiverXYZ - sourceXYZ;
+receiverDistances = sqrt(sum(deltaXYZ.^2, 2));
 end
 
 function loadOptions = buildLoadOptions(localPositionsFile, plattenLocationsFile)
