@@ -21,22 +21,39 @@ function yOut = zeroPhaseFilterPadded(b, a, x)
 %   - Filtering is applied forward and then backward on the flipped signal.
 %   - Final output excludes the padding to match original signal length.
 
+wasVector = isvector(x);
+wasRowVector = wasVector && isrow(x);
 
-x = x(:);  % ensure column vector
+if wasVector
+    x = x(:);
+end
+
+if size(x, 1) < 2
+    yOut = x;
+    if wasRowVector
+        yOut = yOut.';
+    end
+    return;
+end
+
 nPad = 3 * max(length(a), length(b));
-nPad = min(nPad, length(x) - 1);  % avoid over-padding
+nPad = min(nPad, size(x, 1) - 1);  % avoid over-padding
 
-% Reflect padding
-prePad  = 2*x(1) - x((nPad+1):-1:2);
-postPad = 2*x(end) - x((end-1):-1:end-nPad);
+% Reflect padding along the sample dimension for all traces at once.
+prePad  = 2 * x(1, :) - x((nPad + 1):-1:2, :);
+postPad = 2 * x(end, :) - x((end - 1):-1:(end - nPad), :);
 
 xPad = [prePad; x; postPad];
 
-% Forward-backward filtering
-yPad = filter(b, a, xPad);
-yPad = filter(b, a, flipud(yPad));
+% Forward-backward filtering along the first dimension.
+yPad = filter(b, a, xPad, [], 1);
+yPad = filter(b, a, flipud(yPad), [], 1);
 yOut = flipud(yPad);
 
 % Remove padding
-yOut = yOut(nPad+1:end-nPad);
+yOut = yOut(nPad+1:end-nPad, :);
+
+if wasRowVector
+    yOut = yOut.';
+end
 end

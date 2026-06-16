@@ -1,5 +1,7 @@
 %% processTwoBlockVpVs.m
 % -------------------------------------------------------------------------
+% UNFINISHED
+% -------------------------------------------------------------------------
 % Load a multi-file active acoustic experiment, attach manual block / setup
 % changes, and estimate Vp / Vs for each acquisition sequence.
 %
@@ -74,11 +76,11 @@ config.settingSegments = [
 ];
 
 % Processing parameters.
-config.endnoise = 100;
+config.endnoise = 1000;
 config.filterOrder = 4;
 config.filterLowFactor = 0.60;
 config.filterHighFactor = 1.40;
-config.minLowCutoff_Hz = 5e4;
+config.minLowCutoff_Hz = 2e5;
 config.maxHighFractionNyquist = 0.95;
 config.strengthThresholdFraction = 0.20;
 config.maxSequencesPerFile = inf;

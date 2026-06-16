@@ -44,6 +44,8 @@ for i = 1:numFreq
             dataFiltGrid{i,j} = filtered;
             validCombinations(i,j) = true;
 
+            disp("Filter " + num2str((i-1) * numFreq + j) + " / " + num2str(numFreq^2) + " finished")
+
         else
             dataFiltGrid{i,j} = [];
         end

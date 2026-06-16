@@ -219,6 +219,7 @@ zPlotLimits = [-plotPadding, Lz + plotPadding];
 faceTolerance = 1e-6;
 faceOutlineEW = [0,0; Ly,0; Ly,Lz; 0,Lz];
 faceOutlineNS = [0,0; Lx,0; Lx,Lz; 0,Lz];
+faceOutlineTB = [0,0; Lx,0; Lx,Ly; 0,Ly];
 
 % Extract global coordinates for shorter plotting commands
 X = sensorsGlobal.X;
@@ -590,6 +591,82 @@ xlabel("East")
 ylabel("Top")
 title("South face - Looking North")
 
+%% Plot used passive sensors on Top face
+
+figure
+hold on
+
+patch("Vertices", faceOutlineTB, ...
+    "Faces", [1,2,3,4], ...
+    "FaceColor", "k", "FaceAlpha", 0.05, ...
+    "EdgeColor", "k");
+
+% Sensors on Top face are those with Z = L
+isTop = abs(usedSensors.Z - Lz) < faceTolerance;
+x2use = usedSensors.X(isTop);
+y2use = usedSensors.Y(isTop);
+text2use = usedSensors.channel(isTop);
+
+if ~isempty(x2use)
+    hTop = plot(x2use, y2use);
+    hTop.Marker = "o";
+    hTop.MarkerFaceColor = "blue";
+    hTop.MarkerEdgeColor = "blue";
+    hTop.LineStyle = "none";
+end
+
+for iSensor = 1:numel(x2use)
+    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
+        num2str(text2use(iSensor)));
+end
+
+xlim(xPlotLimits)
+ylim(yPlotLimits)
+axis equal
+gca.PlotBoxAspectRatio = [1,1];
+grid on
+xlabel("East")
+ylabel("North")
+title("Top face - Looking Down")
+
+%% Plot used passive sensors on Bottom face
+
+figure
+hold on
+
+patch("Vertices", faceOutlineTB, ...
+    "Faces", [1,2,3,4], ...
+    "FaceColor", "k", "FaceAlpha", 0.05, ...
+    "EdgeColor", "k");
+
+% Sensors on Bottom face are those with Z = 0
+isBottom = abs(usedSensors.Z) < faceTolerance;
+x2use = usedSensors.X(isBottom);
+y2use = usedSensors.Y(isBottom);
+text2use = usedSensors.channel(isBottom);
+
+if ~isempty(x2use)
+    hBottom = plot(x2use, y2use);
+    hBottom.Marker = "o";
+    hBottom.MarkerFaceColor = "blue";
+    hBottom.MarkerEdgeColor = "blue";
+    hBottom.LineStyle = "none";
+end
+
+for iSensor = 1:numel(x2use)
+    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
+        num2str(text2use(iSensor)));
+end
+
+xlim(xPlotLimits)
+ylim(yPlotLimits)
+axis equal
+gca.PlotBoxAspectRatio = [1,1];
+grid on
+xlabel("East")
+ylabel("North")
+title("Bottom face - Looking Up")
+
 %% Plot used active sensors on East face
 
 figure
@@ -737,6 +814,80 @@ grid on
 xlabel("East")
 ylabel("Top")
 title("Active sensors on South face - Looking North")
+
+%% Plot used active sensors on Top face
+
+figure
+hold on
+
+patch("Vertices", faceOutlineTB, ...
+    "Faces", [1,2,3,4], ...
+    "FaceColor", "k", "FaceAlpha", 0.05, ...
+    "EdgeColor", "k");
+
+isTop = abs(usedActiveSensors.Z - Lz) < faceTolerance;
+x2use = usedActiveSensors.X(isTop);
+y2use = usedActiveSensors.Y(isTop);
+text2use = usedActiveSensors.channel(isTop);
+
+if ~isempty(x2use)
+    hTop = plot(x2use, y2use);
+    hTop.Marker = "o";
+    hTop.MarkerFaceColor = "red";
+    hTop.MarkerEdgeColor = "red";
+    hTop.LineStyle = "none";
+end
+
+for iSensor = 1:numel(x2use)
+    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
+        num2str(text2use(iSensor)));
+end
+
+xlim(xPlotLimits)
+ylim(yPlotLimits)
+axis equal
+gca.PlotBoxAspectRatio = [1,1];
+grid on
+xlabel("East")
+ylabel("North")
+title("Active sensors on Top face - Looking Down")
+
+%% Plot used active sensors on Bottom face
+
+figure
+hold on
+
+patch("Vertices", faceOutlineTB, ...
+    "Faces", [1,2,3,4], ...
+    "FaceColor", "k", "FaceAlpha", 0.05, ...
+    "EdgeColor", "k");
+
+isBottom = abs(usedActiveSensors.Z) < faceTolerance;
+x2use = usedActiveSensors.X(isBottom);
+y2use = usedActiveSensors.Y(isBottom);
+text2use = usedActiveSensors.channel(isBottom);
+
+if ~isempty(x2use)
+    hBottom = plot(x2use, y2use);
+    hBottom.Marker = "o";
+    hBottom.MarkerFaceColor = "red";
+    hBottom.MarkerEdgeColor = "red";
+    hBottom.LineStyle = "none";
+end
+
+for iSensor = 1:numel(x2use)
+    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
+        num2str(text2use(iSensor)));
+end
+
+xlim(xPlotLimits)
+ylim(yPlotLimits)
+axis equal
+gca.PlotBoxAspectRatio = [1,1];
+grid on
+xlabel("East")
+ylabel("North")
+title("Active sensors on Bottom face - Looking Up")
 
 %% Functions
 

@@ -29,17 +29,13 @@ wn = [lowfreq, highfreq] / (Fs / 2);
 % Design Butterworth bandpass filter
 [b, a] = butterworthFilter(order, wn, 'bandpass');
 
-% Initialize output array
-filtered = data2filt;
+% Filter all traces together to reduce MATLAB loop overhead.
+dataByTrace = permute(data2filt, [2 1 3 4]);
+dataByTrace = reshape(dataByTrace, size(dataByTrace, 1), []);
 
-% Apply zero-phase filtering to each [sequence, all time points, source, receiver] trace
-for iseq = 1:size(data2filt, 1)
-    for isrc = 1:size(data2filt, 3)
-        for ircv = 1:size(data2filt, 4)
-            trace = data2filt(iseq, :, isrc, ircv);
-            filtered(iseq, :, isrc, ircv) = zeroPhaseFilterPadded(b, a, trace);
-        end
-    end
-end
+filteredByTrace = zeroPhaseFilterPadded(b, a, dataByTrace);
+
+filtered = reshape(filteredByTrace, [size(data2filt, 2), size(data2filt, 1), size(data2filt, 3), size(data2filt, 4)]);
+filtered = permute(filtered, [2 1 3 4]);
 
 end

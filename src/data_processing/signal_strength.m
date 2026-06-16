@@ -4,16 +4,10 @@ function [normAll, h_SNR]  = signal_strength(dataset,endnoise,varargin)
 % varargin can be endnoise, the length of excitation noise at the beginning
 % of the recorded signals
 
-% open figure from passed handle if it exists
-if ~isempty(varargin)
-    for i_arg = 1:nargin-1
-        if isgraphics(varargin{1})
-            figure(varargin{1});
-            hold on
-        else
-            h_SNR = figure;
-        end
-    end
+% Reuse a passed figure handle when provided, otherwise create a new one.
+if ~isempty(varargin) && isgraphics(varargin{1})
+    h_SNR = varargin{1};
+    figure(h_SNR);
 else
     h_SNR = figure;
 end
