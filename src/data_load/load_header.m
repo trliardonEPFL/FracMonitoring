@@ -447,6 +447,14 @@ posesTbl.Rotation = makeNumericColumn(posesTbl.Rotation, "Rotation", "posesTbl")
 posesTbl.dx       = makeNumericColumn(posesTbl.dx,       "dx",       "posesTbl");
 posesTbl.dy       = makeNumericColumn(posesTbl.dy,       "dy",       "posesTbl");
 
+% Excel geometry is provided in millimetres, while the block geometry is
+% stored in metres. Convert local coordinates and platten offsets here so
+% all downstream global coordinates are built consistently in metres.
+sensorsTbl.x = sensorsTbl.x * 1e-3;
+sensorsTbl.y = sensorsTbl.y * 1e-3;
+posesTbl.dx = posesTbl.dx * 1e-3;
+posesTbl.dy = posesTbl.dy * 1e-3;
+
 sensorsTbl.rowIdx = (1:height(sensorsTbl)).';
 
 joined = innerjoin(sensorsTbl, posesTbl, "Keys", "Platten");

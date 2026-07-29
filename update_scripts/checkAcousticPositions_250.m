@@ -225,6 +225,8 @@ faceOutlineTB = [0,0; Lx,0; Lx,Ly; 0,Ly];
 X = sensorsGlobal.X;
 Y = sensorsGlobal.Y;
 Z = sensorsGlobal.Z;
+allActiveSensors = sensorsGlobal(sensorsGlobal.isActive, :);
+allPassiveSensors = sensorsGlobal(sensorsGlobal.isPassive, :);
 
 % Text shift to be readable and not in front of the hole
 text_shift = max(3, 0.04 * max(blockSizeMm));
@@ -270,7 +272,6 @@ xlim(xPlotLimits)
 ylim(yPlotLimits)
 zlim(zPlotLimits)
 axis equal
-gca.PlotBoxAspectRatio = [1,1,1];
 grid on
 xlabel("Easting")
 ylabel("Northing")
@@ -314,7 +315,6 @@ xlim(xPlotLimits)
 ylim(yPlotLimits)
 zlim(zPlotLimits)
 axis equal
-gca.PlotBoxAspectRatio = [1,1,1];
 grid on
 xlabel("Easting")
 ylabel("Northing")
@@ -358,7 +358,6 @@ xlim(xPlotLimits)
 ylim(yPlotLimits)
 zlim(zPlotLimits)
 axis equal
-gca.PlotBoxAspectRatio = [1,1,1];
 grid on
 xlabel("Easting")
 ylabel("Northing")
@@ -395,7 +394,6 @@ xlim(xPlotLimits)
 ylim(yPlotLimits)
 zlim(zPlotLimits)
 axis equal
-gca.PlotBoxAspectRatio = [1,1,1];
 grid on
 xlabel("Easting")
 ylabel("Northing")
@@ -432,7 +430,6 @@ xlim(xPlotLimits)
 ylim(yPlotLimits)
 zlim(zPlotLimits)
 axis equal
-gca.PlotBoxAspectRatio = [1,1,1];
 grid on
 xlabel("Easting")
 ylabel("Northing")
@@ -450,23 +447,9 @@ patch("Vertices", faceOutlineEW, ...
     "EdgeColor", "k");
 
 % Sensors on East face are those with X = L
-isEast = abs(usedSensors.X - Lx) < faceTolerance;
-x2use = usedSensors.Y(isEast);
-y2use = usedSensors.Z(isEast);
-text2use = usedSensors.channel(isEast);
-
-if ~isempty(x2use)
-    hEast = plot(x2use, y2use);
-    hEast.Marker = "o";
-    hEast.MarkerFaceColor = "blue";
-    hEast.MarkerEdgeColor = "blue";
-    hEast.LineStyle = "none";
-end
-
-for iSensor = 1:numel(x2use)
-    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
-        num2str(text2use(iSensor)));
-end
+plotFaceSensorMarkers(allActiveSensors, "E", "red", 5, "none", 0.5);
+plotFaceSensorMarkers(allPassiveSensors, "E", "blue", 7, "none", 0.5);
+plotUsedFaceSensors(usedSensors, "E", "blue", 7, text_shift);
 
 xlim(yPlotLimits)
 ylim(zPlotLimits)
@@ -476,6 +459,8 @@ grid on
 xlabel("North")
 ylabel("Top")
 title("East face - Looking West")
+plotUsedFaceSensors3D(sensorsGlobal, usedSensors, "E", "blue", 7, ...
+    text_shift, v, faces, xPlotLimits, yPlotLimits, zPlotLimits, "Used passive sensors");
 
 %% Plot used passive sensors on West face
 
@@ -488,23 +473,9 @@ patch("Vertices", faceOutlineEW, ...
     "EdgeColor", "k");
 
 % Sensors on West face are those with X = 0
-isWest = abs(usedSensors.X) < faceTolerance;
-x2use = usedSensors.Y(isWest);
-y2use = usedSensors.Z(isWest);
-text2use = usedSensors.channel(isWest);
-
-if ~isempty(x2use)
-    hWest = plot(x2use, y2use);
-    hWest.Marker = "o";
-    hWest.MarkerFaceColor = "blue";
-    hWest.MarkerEdgeColor = "blue";
-    hWest.LineStyle = "none";
-end
-
-for iSensor = 1:numel(x2use)
-    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift,...
-        num2str(text2use(iSensor)));
-end
+plotFaceSensorMarkers(allActiveSensors, "W", "red", 5, "none", 0.5);
+plotFaceSensorMarkers(allPassiveSensors, "W", "blue", 7, "none", 0.5);
+plotUsedFaceSensors(usedSensors, "W", "blue", 7, text_shift);
 
 xlim(yPlotLimits)
 ylim(zPlotLimits)
@@ -514,6 +485,8 @@ grid on
 xlabel("North")
 ylabel("Top")
 title("West face - Looking West")
+plotUsedFaceSensors3D(sensorsGlobal, usedSensors, "W", "blue", 7, ...
+    text_shift, v, faces, xPlotLimits, yPlotLimits, zPlotLimits, "Used passive sensors");
 
 %% Plot used passive sensors on North face
 
@@ -526,23 +499,9 @@ patch("Vertices", faceOutlineNS, ...
     "EdgeColor", "k");
 
 % Sensors on North face are those with Y = L
-isNorth = abs(usedSensors.Y - Ly) < faceTolerance;
-x2use = usedSensors.X(isNorth);
-y2use = usedSensors.Z(isNorth);
-text2use = usedSensors.channel(isNorth);
-
-if ~isempty(x2use)
-    hNorth = plot(x2use, y2use);
-    hNorth.Marker = "o";
-    hNorth.MarkerFaceColor = "blue";
-    hNorth.MarkerEdgeColor = "blue";
-    hNorth.LineStyle = "none";
-end
-
-for iSensor = 1:numel(x2use)
-    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
-        num2str(text2use(iSensor)));
-end
+plotFaceSensorMarkers(allActiveSensors, "N", "red", 5, "none", 0.5);
+plotFaceSensorMarkers(allPassiveSensors, "N", "blue", 7, "none", 0.5);
+plotUsedFaceSensors(usedSensors, "N", "blue", 7, text_shift);
 
 xlim(xPlotLimits)
 ylim(zPlotLimits)
@@ -552,6 +511,8 @@ grid on
 xlabel("East")
 ylabel("Top")
 title("North face - Looking North")
+plotUsedFaceSensors3D(sensorsGlobal, usedSensors, "N", "blue", 7, ...
+    text_shift, v, faces, xPlotLimits, yPlotLimits, zPlotLimits, "Used passive sensors");
 
 %% Plot used passive sensors on South face
 
@@ -564,23 +525,9 @@ patch("Vertices", faceOutlineNS, ...
     "EdgeColor", "k");
 
 % Sensors on South face are those with Y = 0
-isSouth = abs(usedSensors.Y) < faceTolerance;
-x2use = usedSensors.X(isSouth);
-y2use = usedSensors.Z(isSouth);
-text2use = usedSensors.channel(isSouth);
-
-if ~isempty(x2use)
-    hSouth = plot(x2use, y2use);
-    hSouth.Marker = "o";
-    hSouth.MarkerFaceColor = "blue";
-    hSouth.MarkerEdgeColor = "blue";
-    hSouth.LineStyle = "none";
-end
-
-for iSensor = 1:numel(x2use)
-    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift,...
-        num2str(text2use(iSensor)));
-end
+plotFaceSensorMarkers(allActiveSensors, "S", "red", 5, "none", 0.5);
+plotFaceSensorMarkers(allPassiveSensors, "S", "blue", 7, "none", 0.5);
+plotUsedFaceSensors(usedSensors, "S", "blue", 7, text_shift);
 
 xlim(xPlotLimits)
 ylim(zPlotLimits)
@@ -590,6 +537,8 @@ grid on
 xlabel("East")
 ylabel("Top")
 title("South face - Looking North")
+plotUsedFaceSensors3D(sensorsGlobal, usedSensors, "S", "blue", 7, ...
+    text_shift, v, faces, xPlotLimits, yPlotLimits, zPlotLimits, "Used passive sensors");
 
 %% Plot used passive sensors on Top face
 
@@ -602,23 +551,9 @@ patch("Vertices", faceOutlineTB, ...
     "EdgeColor", "k");
 
 % Sensors on Top face are those with Z = L
-isTop = abs(usedSensors.Z - Lz) < faceTolerance;
-x2use = usedSensors.X(isTop);
-y2use = usedSensors.Y(isTop);
-text2use = usedSensors.channel(isTop);
-
-if ~isempty(x2use)
-    hTop = plot(x2use, y2use);
-    hTop.Marker = "o";
-    hTop.MarkerFaceColor = "blue";
-    hTop.MarkerEdgeColor = "blue";
-    hTop.LineStyle = "none";
-end
-
-for iSensor = 1:numel(x2use)
-    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
-        num2str(text2use(iSensor)));
-end
+plotFaceSensorMarkers(allActiveSensors, "T", "red", 5, "none", 0.5);
+plotFaceSensorMarkers(allPassiveSensors, "T", "blue", 7, "none", 0.5);
+plotUsedFaceSensors(usedSensors, "T", "blue", 7, text_shift);
 
 xlim(xPlotLimits)
 ylim(yPlotLimits)
@@ -628,6 +563,8 @@ grid on
 xlabel("East")
 ylabel("North")
 title("Top face - Looking Down")
+plotUsedFaceSensors3D(sensorsGlobal, usedSensors, "T", "blue", 7, ...
+    text_shift, v, faces, xPlotLimits, yPlotLimits, zPlotLimits, "Used passive sensors");
 
 %% Plot used passive sensors on Bottom face
 
@@ -640,23 +577,9 @@ patch("Vertices", faceOutlineTB, ...
     "EdgeColor", "k");
 
 % Sensors on Bottom face are those with Z = 0
-isBottom = abs(usedSensors.Z) < faceTolerance;
-x2use = usedSensors.X(isBottom);
-y2use = usedSensors.Y(isBottom);
-text2use = usedSensors.channel(isBottom);
-
-if ~isempty(x2use)
-    hBottom = plot(x2use, y2use);
-    hBottom.Marker = "o";
-    hBottom.MarkerFaceColor = "blue";
-    hBottom.MarkerEdgeColor = "blue";
-    hBottom.LineStyle = "none";
-end
-
-for iSensor = 1:numel(x2use)
-    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
-        num2str(text2use(iSensor)));
-end
+plotFaceSensorMarkers(allActiveSensors, "B", "red", 5, "none", 0.5);
+plotFaceSensorMarkers(allPassiveSensors, "B", "blue", 7, "none", 0.5);
+plotUsedFaceSensors(usedSensors, "B", "blue", 7, text_shift);
 
 xlim(xPlotLimits)
 ylim(yPlotLimits)
@@ -666,6 +589,8 @@ grid on
 xlabel("East")
 ylabel("North")
 title("Bottom face - Looking Up")
+plotUsedFaceSensors3D(sensorsGlobal, usedSensors, "B", "blue", 7, ...
+    text_shift, v, faces, xPlotLimits, yPlotLimits, zPlotLimits, "Used passive sensors");
 
 %% Plot used active sensors on East face
 
@@ -677,23 +602,9 @@ patch("Vertices", faceOutlineEW, ...
     "FaceColor", "k", "FaceAlpha", 0.05, ...
     "EdgeColor", "k");
 
-isEast = abs(usedActiveSensors.X - Lx) < faceTolerance;
-x2use = usedActiveSensors.Y(isEast);
-y2use = usedActiveSensors.Z(isEast);
-text2use = usedActiveSensors.channel(isEast);
-
-if ~isempty(x2use)
-    hEast = plot(x2use, y2use);
-    hEast.Marker = "o";
-    hEast.MarkerFaceColor = "red";
-    hEast.MarkerEdgeColor = "red";
-    hEast.LineStyle = "none";
-end
-
-for iSensor = 1:numel(x2use)
-    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
-        num2str(text2use(iSensor)));
-end
+plotFaceSensorMarkers(allActiveSensors, "E", "red", 5, "none", 0.5);
+plotFaceSensorMarkers(allPassiveSensors, "E", "blue", 7, "none", 0.5);
+plotUsedFaceSensors(usedActiveSensors, "E", "red", 5, text_shift);
 
 xlim(yPlotLimits)
 ylim(zPlotLimits)
@@ -703,6 +614,8 @@ grid on
 xlabel("North")
 ylabel("Top")
 title("Active sensors on East face - Looking West")
+plotUsedFaceSensors3D(sensorsGlobal, usedActiveSensors, "E", "red", 5, ...
+    text_shift, v, faces, xPlotLimits, yPlotLimits, zPlotLimits, "Used active sensors");
 
 %% Plot used active sensors on West face
 
@@ -714,23 +627,9 @@ patch("Vertices", faceOutlineEW, ...
     "FaceColor", "k", "FaceAlpha", 0.05, ...
     "EdgeColor", "k");
 
-isWest = abs(usedActiveSensors.X) < faceTolerance;
-x2use = usedActiveSensors.Y(isWest);
-y2use = usedActiveSensors.Z(isWest);
-text2use = usedActiveSensors.channel(isWest);
-
-if ~isempty(x2use)
-    hWest = plot(x2use, y2use);
-    hWest.Marker = "o";
-    hWest.MarkerFaceColor = "red";
-    hWest.MarkerEdgeColor = "red";
-    hWest.LineStyle = "none";
-end
-
-for iSensor = 1:numel(x2use)
-    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
-        num2str(text2use(iSensor)));
-end
+plotFaceSensorMarkers(allActiveSensors, "W", "red", 5, "none", 0.5);
+plotFaceSensorMarkers(allPassiveSensors, "W", "blue", 7, "none", 0.5);
+plotUsedFaceSensors(usedActiveSensors, "W", "red", 5, text_shift);
 
 xlim(yPlotLimits)
 ylim(zPlotLimits)
@@ -740,6 +639,8 @@ grid on
 xlabel("North")
 ylabel("Top")
 title("Active sensors on West face - Looking West")
+plotUsedFaceSensors3D(sensorsGlobal, usedActiveSensors, "W", "red", 5, ...
+    text_shift, v, faces, xPlotLimits, yPlotLimits, zPlotLimits, "Used active sensors");
 
 %% Plot used active sensors on North face
 
@@ -751,23 +652,9 @@ patch("Vertices", faceOutlineNS, ...
     "FaceColor", "k", "FaceAlpha", 0.05, ...
     "EdgeColor", "k");
 
-isNorth = abs(usedActiveSensors.Y - Ly) < faceTolerance;
-x2use = usedActiveSensors.X(isNorth);
-y2use = usedActiveSensors.Z(isNorth);
-text2use = usedActiveSensors.channel(isNorth);
-
-if ~isempty(x2use)
-    hNorth = plot(x2use, y2use);
-    hNorth.Marker = "o";
-    hNorth.MarkerFaceColor = "red";
-    hNorth.MarkerEdgeColor = "red";
-    hNorth.LineStyle = "none";
-end
-
-for iSensor = 1:numel(x2use)
-    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
-        num2str(text2use(iSensor)));
-end
+plotFaceSensorMarkers(allActiveSensors, "N", "red", 5, "none", 0.5);
+plotFaceSensorMarkers(allPassiveSensors, "N", "blue", 7, "none", 0.5);
+plotUsedFaceSensors(usedActiveSensors, "N", "red", 5, text_shift);
 
 xlim(xPlotLimits)
 ylim(zPlotLimits)
@@ -777,6 +664,8 @@ grid on
 xlabel("East")
 ylabel("Top")
 title("Active sensors on North face - Looking North")
+plotUsedFaceSensors3D(sensorsGlobal, usedActiveSensors, "N", "red", 5, ...
+    text_shift, v, faces, xPlotLimits, yPlotLimits, zPlotLimits, "Used active sensors");
 
 %% Plot used active sensors on South face
 
@@ -788,23 +677,9 @@ patch("Vertices", faceOutlineNS, ...
     "FaceColor", "k", "FaceAlpha", 0.05, ...
     "EdgeColor", "k");
 
-isSouth = abs(usedActiveSensors.Y) < faceTolerance;
-x2use = usedActiveSensors.X(isSouth);
-y2use = usedActiveSensors.Z(isSouth);
-text2use = usedActiveSensors.channel(isSouth);
-
-if ~isempty(x2use)
-    hSouth = plot(x2use, y2use);
-    hSouth.Marker = "o";
-    hSouth.MarkerFaceColor = "red";
-    hSouth.MarkerEdgeColor = "red";
-    hSouth.LineStyle = "none";
-end
-
-for iSensor = 1:numel(x2use)
-    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
-        num2str(text2use(iSensor)));
-end
+plotFaceSensorMarkers(allActiveSensors, "S", "red", 5, "none", 0.5);
+plotFaceSensorMarkers(allPassiveSensors, "S", "blue", 7, "none", 0.5);
+plotUsedFaceSensors(usedActiveSensors, "S", "red", 5, text_shift);
 
 xlim(xPlotLimits)
 ylim(zPlotLimits)
@@ -814,6 +689,8 @@ grid on
 xlabel("East")
 ylabel("Top")
 title("Active sensors on South face - Looking North")
+plotUsedFaceSensors3D(sensorsGlobal, usedActiveSensors, "S", "red", 5, ...
+    text_shift, v, faces, xPlotLimits, yPlotLimits, zPlotLimits, "Used active sensors");
 
 %% Plot used active sensors on Top face
 
@@ -825,23 +702,9 @@ patch("Vertices", faceOutlineTB, ...
     "FaceColor", "k", "FaceAlpha", 0.05, ...
     "EdgeColor", "k");
 
-isTop = abs(usedActiveSensors.Z - Lz) < faceTolerance;
-x2use = usedActiveSensors.X(isTop);
-y2use = usedActiveSensors.Y(isTop);
-text2use = usedActiveSensors.channel(isTop);
-
-if ~isempty(x2use)
-    hTop = plot(x2use, y2use);
-    hTop.Marker = "o";
-    hTop.MarkerFaceColor = "red";
-    hTop.MarkerEdgeColor = "red";
-    hTop.LineStyle = "none";
-end
-
-for iSensor = 1:numel(x2use)
-    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
-        num2str(text2use(iSensor)));
-end
+plotFaceSensorMarkers(allActiveSensors, "T", "red", 5, "none", 0.5);
+plotFaceSensorMarkers(allPassiveSensors, "T", "blue", 7, "none", 0.5);
+plotUsedFaceSensors(usedActiveSensors, "T", "red", 5, text_shift);
 
 xlim(xPlotLimits)
 ylim(yPlotLimits)
@@ -851,6 +714,8 @@ grid on
 xlabel("East")
 ylabel("North")
 title("Active sensors on Top face - Looking Down")
+plotUsedFaceSensors3D(sensorsGlobal, usedActiveSensors, "T", "red", 5, ...
+    text_shift, v, faces, xPlotLimits, yPlotLimits, zPlotLimits, "Used active sensors");
 
 %% Plot used active sensors on Bottom face
 
@@ -862,23 +727,9 @@ patch("Vertices", faceOutlineTB, ...
     "FaceColor", "k", "FaceAlpha", 0.05, ...
     "EdgeColor", "k");
 
-isBottom = abs(usedActiveSensors.Z) < faceTolerance;
-x2use = usedActiveSensors.X(isBottom);
-y2use = usedActiveSensors.Y(isBottom);
-text2use = usedActiveSensors.channel(isBottom);
-
-if ~isempty(x2use)
-    hBottom = plot(x2use, y2use);
-    hBottom.Marker = "o";
-    hBottom.MarkerFaceColor = "red";
-    hBottom.MarkerEdgeColor = "red";
-    hBottom.LineStyle = "none";
-end
-
-for iSensor = 1:numel(x2use)
-    text(x2use(iSensor) + text_shift, y2use(iSensor) + text_shift, ...
-        num2str(text2use(iSensor)));
-end
+plotFaceSensorMarkers(allActiveSensors, "B", "red", 5, "none", 0.5);
+plotFaceSensorMarkers(allPassiveSensors, "B", "blue", 7, "none", 0.5);
+plotUsedFaceSensors(usedActiveSensors, "B", "red", 5, text_shift);
 
 xlim(xPlotLimits)
 ylim(yPlotLimits)
@@ -888,6 +739,35 @@ grid on
 xlabel("East")
 ylabel("North")
 title("Active sensors on Bottom face - Looking Up")
+plotUsedFaceSensors3D(sensorsGlobal, usedActiveSensors, "B", "red", 5, ...
+    text_shift, v, faces, xPlotLimits, yPlotLimits, zPlotLimits, "Used active sensors");
+
+%% Export passive sensor coordinates by channel
+
+% Build a headerless numeric matrix indexed by channel. Missing channels
+% remain [0, 0, 0]. Support metadata numbered from either channel 0 or 1.
+passiveChannels = usedSensors.channel;
+assert(all(passiveChannels == fix(passiveChannels) & passiveChannels >= 0), ...
+    "Passive sensor channels must be nonnegative integers.");
+assert(numel(unique(passiveChannels)) == numel(passiveChannels), ...
+    "Passive sensor channels must be unique.");
+
+if isempty(passiveChannels)
+    passiveSensorCoordinates = zeros(0, 3);
+else
+    if any(passiveChannels == 0)
+        rowIndices = passiveChannels + 1;
+    else
+        rowIndices = passiveChannels;
+    end
+
+    passiveSensorCoordinates = zeros(max(rowIndices), 3);
+    passiveSensorCoordinates(rowIndices, :) = usedSensors{:, ["X", "Y", "Z"]};
+end
+
+passiveCoordinatesFilename = fullfile(setupDirectory, ...
+    "passive_sensors_xyz_by_channel.csv");
+writematrix(passiveSensorCoordinates, passiveCoordinatesFilename);
 
 %% Functions
 
@@ -1313,4 +1193,163 @@ rightKey = string(transducers.platten) + "_" + string(transducers.local_id);
 usedSensors = sensorsGlobal(isUsed, :);
 usedSensors.channel = double(transducers.channel(loc(isUsed)));
 usedSensors = sortrows(usedSensors, "channel");
+end
+
+function plotFaceSensorMarkers(sensorsTbl, faceCode, markerColor, markerSize, markerFaceColor, lineWidth)
+% plotFaceSensorMarkers - Plot unlabeled hole markers on one specimen face
+
+if isempty(sensorsTbl)
+    return
+end
+
+faceCode = upper(string(faceCode));
+isFace = sensorsTbl.Face == faceCode;
+
+if ~any(isFace)
+    return
+end
+
+[xFace, yFace] = projectFaceCoordinates(sensorsTbl(isFace, :), faceCode);
+
+hFace = plot(xFace, yFace);
+hFace.Marker = "o";
+hFace.MarkerSize = markerSize;
+hFace.MarkerFaceColor = markerFaceColor;
+hFace.MarkerEdgeColor = markerColor;
+hFace.LineWidth = lineWidth;
+hFace.LineStyle = "none";
+end
+
+function plotUsedFaceSensors(sensorsTbl, faceCode, markerColor, markerSize, textShift)
+% plotUsedFaceSensors - Plot used sensors on one face with filled markers and labels
+
+if isempty(sensorsTbl)
+    return
+end
+
+faceCode = upper(string(faceCode));
+isFace = sensorsTbl.Face == faceCode;
+
+if ~any(isFace)
+    return
+end
+
+sensorsFace = sensorsTbl(isFace, :);
+[xFace, yFace] = projectFaceCoordinates(sensorsFace, faceCode);
+
+plotFaceSensorMarkers(sensorsFace, faceCode, markerColor, markerSize, markerColor, 1.0);
+
+for iSensor = 1:numel(xFace)
+    text(xFace(iSensor) + textShift, yFace(iSensor) + textShift, ...
+        num2str(sensorsFace.channel(iSensor)));
+end
+end
+
+function plotUsedFaceSensors3D(allHoles, usedSensors, faceCode, markerColor, markerSize, ...
+        textShift, vertices, blockFaces, xLimits, yLimits, zLimits, sensorDescription)
+% plotUsedFaceSensors3D - Show one face's holes and used sensors on the 3D block
+
+faceCode = upper(string(faceCode));
+isHoleOnFace = allHoles.Face == faceCode;
+
+figure
+hold on
+
+patch("Vertices", vertices, "Faces", blockFaces, ...
+    "FaceColor", "k", "FaceAlpha", 0.05, "EdgeColor", "k");
+
+% Draw every hole on the selected face as an open circle.
+holesOnFace = allHoles(isHoleOnFace, :);
+if ~isempty(holesOnFace)
+    hHoles = plot3(holesOnFace.X, holesOnFace.Y, holesOnFace.Z);
+    hHoles.Marker = "o";
+    hHoles.MarkerSize = markerSize;
+    hHoles.MarkerFaceColor = "none";
+    hHoles.MarkerEdgeColor = [0.25, 0.25, 0.25];
+    hHoles.LineWidth = 0.75;
+    hHoles.LineStyle = "none";
+end
+
+% Overlay only the used sensors from the selected face as filled circles.
+if ~isempty(usedSensors)
+    usedOnFace = usedSensors(usedSensors.Face == faceCode, :);
+else
+    usedOnFace = usedSensors;
+end
+
+if ~isempty(usedOnFace)
+    hUsed = plot3(usedOnFace.X, usedOnFace.Y, usedOnFace.Z);
+    hUsed.Marker = "o";
+    hUsed.MarkerSize = markerSize;
+    hUsed.MarkerFaceColor = markerColor;
+    hUsed.MarkerEdgeColor = markerColor;
+    hUsed.LineWidth = 1.0;
+    hUsed.LineStyle = "none";
+
+    for iSensor = 1:height(usedOnFace)
+        text(usedOnFace.X(iSensor) + textShift, ...
+            usedOnFace.Y(iSensor) + textShift, ...
+            usedOnFace.Z(iSensor) + textShift, ...
+            num2str(usedOnFace.channel(iSensor)));
+    end
+end
+
+xlim(xLimits)
+ylim(yLimits)
+zlim(zLimits)
+axis equal
+grid on
+xlabel("Easting")
+ylabel("Northing")
+zlabel("Top")
+
+switch faceCode
+    case "E"
+        faceName = "East";
+        view(90, 25)
+    case "W"
+        faceName = "West";
+        view(-90, 25)
+    case "N"
+        faceName = "North";
+        view(180, 25)
+    case "S"
+        faceName = "South";
+        view(0, 25)
+    case "T"
+        faceName = "Top";
+        view(-37.5, 30)
+    case "B"
+        faceName = "Bottom";
+        % View from below and from the West, looking East. Keeping the
+        % camera up-vector vertical makes North increase toward screen-left.
+        view(-90, -30)
+        camup([0, 0, 1])
+    otherwise
+        error("plotUsedFaceSensors3D:UnknownFace", ...
+            "Unknown Face code %s. Expected one of E, W, N, S, T, B.", faceCode);
+end
+
+title(sensorDescription + " on " + faceName + " face - 3D view")
+end
+
+function [xFace, yFace] = projectFaceCoordinates(sensorsTbl, faceCode)
+% projectFaceCoordinates - Convert global XYZ coordinates to face plot axes
+
+faceCode = upper(string(faceCode));
+
+switch faceCode
+    case {"E", "W"}
+        xFace = sensorsTbl.Y;
+        yFace = sensorsTbl.Z;
+    case {"N", "S"}
+        xFace = sensorsTbl.X;
+        yFace = sensorsTbl.Z;
+    case {"T", "B"}
+        xFace = sensorsTbl.X;
+        yFace = sensorsTbl.Y;
+    otherwise
+        error("projectFaceCoordinates:UnknownFace", ...
+            "Unknown Face code %s. Expected one of E, W, N, S, T, B.", faceCode);
+end
 end
