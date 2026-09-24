@@ -73,7 +73,7 @@ lowFreq = [1.5e5 5e5];
 highFreq = [8e5 1.2e6];
 
 % Number of tested values in each interval
-numFreq = 5;
+numFreq = 3;
 
 % Butterworth filter order
 order = 4;
